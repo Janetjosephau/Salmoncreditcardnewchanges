@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import { Save, Edit2, Trash2, CheckCircle, AlertCircle, Settings, RefreshCw, XCircle, ChevronDown } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { configStore, LLMConfig, LLMProvider } from '../services/configStore'
+import { configStore, LLMConfig, LLMProvider, DEFAULT_OLLAMA_NAME, DEFAULT_OLLAMA_URL, DEFAULT_OLLAMA_MODEL } from '../services/configStore'
 import { testOllamaConnection } from '../services/llmService'
 
-const DEFAULT_OLLAMA_URL = 'http://eaidev01vm:11434'
-const DEFAULT_OLLAMA_MODEL = 'qwen2.5-coder:7b'
 const COMMON_OLLAMA_MODELS = ['qwen2.5-coder:7b', 'llama3', 'llama3.1', 'llama3.2', 'llama2', 'mistral', 'neural-chat', 'qwen2.5', 'phi3', 'gemma2']
 
 const LLMConfiguration: React.FC = () => {
@@ -18,7 +16,7 @@ const LLMConfiguration: React.FC = () => {
   const [fetchedModels, setFetchedModels] = useState<string[]>([])
 
   const [formData, setFormData] = useState({
-  name: 'Ollama',
+  name: DEFAULT_OLLAMA_NAME,
   provider: 'ollama' as LLMProvider,
   apiUrl: DEFAULT_OLLAMA_URL,
   apiKey: '',
@@ -122,7 +120,7 @@ const LLMConfiguration: React.FC = () => {
 
   const resetForm = () => {
   setFormData({
-    name: '',
+    name: DEFAULT_OLLAMA_NAME,
     provider: 'ollama',
     apiUrl: DEFAULT_OLLAMA_URL,
     apiKey: '',
@@ -183,20 +181,7 @@ const LLMConfiguration: React.FC = () => {
 
             {/* Ollama Fields */}
             <>
-              {/* CORS Info Banner */}
-              <div className="bg-amber-50 border border-amber-200 rounded-2xl px-6 py-4 flex items-start gap-3">
-                <span className="text-amber-500 text-xl mt-0.5">⚡</span>
-                <div>
-                  <p className="text-sm font-black text-amber-800">Ollama CORS Required</p>
-                  <p className="text-xs text-amber-700 mt-1">
-                    For browser-direct calls to work, start Ollama with:{' '}
-                    <code className="bg-amber-100 px-1.5 py-0.5 rounded font-mono">OLLAMA_ORIGINS=* ollama serve</code>
-                    {' '}(or set the env var in Windows before starting Ollama).
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-3">
                   <label className="text-[11px] font-black text-slate-900 tracking-widest uppercase">Ollama URL</label>
                   <input type="text" name="apiUrl" value={formData.apiUrl} onChange={handleInput}

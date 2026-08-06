@@ -78,6 +78,10 @@ function writeAll(configs: LLMConfig[]): void {
   }
 }
 
+export const DEFAULT_OLLAMA_NAME = 'Ollama'
+export const DEFAULT_OLLAMA_URL = 'http://eaidev01vm:11434'
+export const DEFAULT_OLLAMA_MODEL = 'qwen2.5-coder:7b'
+
 export const configStore = {
   getAll(): LLMConfig[] {
     return readAll()

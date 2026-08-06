@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { CreditCard, RefreshCw, Copy, ChevronDown, XCircle, Download, EyeOff, X, Calendar, Clock } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { configStore, LLMConfig } from '../services/configStore'
+import { configStore, LLMConfig, DEFAULT_OLLAMA_NAME, DEFAULT_OLLAMA_URL, DEFAULT_OLLAMA_MODEL } from '../services/configStore'
 import { generateWithLLM } from '../services/llmService'
 
 // ─── Luhn-Compliant Generator ─────────────────────────────────────────────────
@@ -74,7 +74,7 @@ const GuestpayCreditCardGenerator: React.FC = () => {
   const [cardType,        setCardType]        = useState('Visa')
   const [numberOfCards,   setNumberOfCards]   = useState(5)
   const [ollamaConfigs,   setOllamaConfigs]   = useState<LLMConfig[]>([])
-  const [selectedConfigId,setSelectedConfigId]= useState('')
+  const [selectedConfigId,setSelectedConfigId]= useState('default-ollama')
   const [generating,      setGenerating]      = useState(false)
   const [generatedCards,  setGeneratedCards]  = useState<GeneratedCard[]>([])
   const [errorModal,      setErrorModal]      = useState<{ title: string; detail: string } | null>(null)
@@ -91,10 +91,20 @@ const GuestpayCreditCardGenerator: React.FC = () => {
   }, [])
 
   const selectedConfig = ollamaConfigs.find(c => c.id === selectedConfigId)
+  const defaultOllamaConfig: LLMConfig = {
+    id: 'default-ollama',
+    name: DEFAULT_OLLAMA_NAME,
+    provider: 'ollama',
+    apiUrl: DEFAULT_OLLAMA_URL,
+    model: DEFAULT_OLLAMA_MODEL,
+    createdAt: new Date().toISOString(),
+    testStatus: 'untested',
+  }
+  const effectiveConfig = selectedConfig || defaultOllamaConfig
 
   const handleGenerate = async () => {
-    if (!selectedConfig) {
-      toast.error('Please add an Ollama connection in LLM Configuration first.')
+    if (!effectiveConfig) {
+      toast.error('Could not determine an Ollama connection.')
       return
     }
     if (numberOfCards < 1 || numberOfCards > 9) {
@@ -123,7 +133,7 @@ const GuestpayCreditCardGenerator: React.FC = () => {
 
     try {
       const text = await generateWithLLM(
-        selectedConfig,
+        effectiveConfig,
         prompt
       )
 
@@ -227,15 +237,13 @@ const GuestpayCreditCardGenerator: React.FC = () => {
                 <select value={selectedConfigId} onChange={e => setSelectedConfigId(e.target.value)}
                   className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs font-medium focus:border-emerald-400 appearance-none outline-none">
                   {ollamaConfigs.length === 0
-                    ? <option value="">No config — add one in LLM Config</option>
+                    ? <option value="default-ollama">{DEFAULT_OLLAMA_NAME} (default)</option>
                     : ollamaConfigs.map(c => <option key={c.id} value={c.id}>{c.name} ({c.model})</option>)
                   }
                 </select>
                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
-              {selectedConfig && (
-                <p className="text-[10px] text-slate-400">{selectedConfig.apiUrl}</p>
-              )}
+              <p className="text-[10px] text-slate-400">{effectiveConfig.apiUrl}</p>
             </div>
 
             {/* Number of Cards */}
