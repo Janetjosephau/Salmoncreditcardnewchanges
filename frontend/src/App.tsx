@@ -13,7 +13,6 @@ function App() {
         <main className="flex-1 overflow-auto h-full">
           <Routes>
             <Route path="/" element={<TestCreditCardGenerator />} />
-            <Route path="/guestpay" element={<TestCreditCardGenerator />} />
             <Route path="/connections/llm" element={<LLMConfiguration />} />
           </Routes>
         </main>

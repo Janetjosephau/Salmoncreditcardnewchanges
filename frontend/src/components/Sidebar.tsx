@@ -69,11 +69,11 @@ const Sidebar: React.FC = () => {
                 <Link
                   to="/"
                   className={`flex items-center space-x-3 transition-all duration-200 ${
-                    isActive('/') || isActive('/guestpay') ? 'text-emerald-500' : 'text-slate-400 hover:text-white'
+                    isActive('/') ? 'text-emerald-500' : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <CreditCard size={22} className={isActive('/') || isActive('/guestpay') ? 'fill-emerald-500/10' : ''} />
-                  <span className="font-bold">Test Credit Card Generator</span>
+                  <CreditCard size={22} className={isActive('/') ? 'fill-emerald-500/10' : ''} />
+                  <span className="font-bold">Test Card Generator</span>
                 </Link>
               </li>
             </ul>

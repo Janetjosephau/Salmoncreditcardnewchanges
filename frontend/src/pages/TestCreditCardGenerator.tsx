@@ -20,14 +20,22 @@ const CARD_BINS_GUESTPAY: Record<string, string[]> = {
   'American Express': ['371449', '378282', '378734'],
 }
 
+const CARD_BINS_DEBIT: Record<string, string[]> = {
+  Visa: ['453978', '453977', '453979', '453971', '453972', '453973', '453974', '453975', '453976'],
+  Mastercard: ['540003', '540005', '540010', '540001', '540002', '540004', '540006', '540007', '540008'],
+}
+
 const CARD_LENGTHS: Record<string, number> = {
-  Visa: 16, Mastercard: 16, Discover: 16, 'American Express': 15,
+  Visa: 16,
+  Mastercard: 16,
+  Discover: 16,
+  'American Express': 15,
 }
 
 const randomDigit = () => Math.floor(Math.random() * 10)
 
 function generateLuhnNumber(cardType: string, cardBins: Record<string, string[]>): string {
-  const bins = cardBins[cardType] || cardBins['Visa']
+  const bins = cardBins[cardType] || Object.values(cardBins)[0]
   const bin = bins[Math.floor(Math.random() * bins.length)]
   const totalLen = CARD_LENGTHS[cardType] || 16
   const digits = bin.split('').map(Number)
@@ -71,16 +79,22 @@ interface GeneratedCard {
   expiryDate: string; cvv: string; billingAddress?: string; zipCode?: string
 }
 
-const CARD_TYPES = [
+const CREDIT_CARD_TYPES = [
   { value: 'Visa', label: 'Visa' },
   { value: 'Mastercard', label: 'Mastercard' },
   { value: 'Discover', label: 'Discover' },
   { value: 'American Express', label: 'American Express' },
 ]
 
+const DEBIT_CARD_TYPES = [
+  { value: 'Visa', label: 'Visa' },
+  { value: 'Mastercard', label: 'Mastercard' },
+]
+
 const GENERATOR_TYPES = [
   { value: 'ce', label: 'CE Credit Card Generator' },
   { value: 'guestpay', label: 'Guestpay Credit Card Generator' },
+  { value: 'debit', label: 'CE Debit Card Generator' },
 ]
 
 const CreditCardGenerator: React.FC = () => {
@@ -98,8 +112,24 @@ const CreditCardGenerator: React.FC = () => {
   const [generatedAt, setGeneratedAt] = useState<Date | null>(null)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
 
-  const currentCardBins = generatorType === 'ce' ? CARD_BINS_CE : CARD_BINS_GUESTPAY
-  const generatorLabel = GENERATOR_TYPES.find(g => g.value === generatorType)?.label || 'Credit Card Generator'
+  const currentCardBins =
+    generatorType === 'ce'
+      ? CARD_BINS_CE
+      : generatorType === 'guestpay'
+        ? CARD_BINS_GUESTPAY
+        : CARD_BINS_DEBIT
+
+  const generatorLabel = GENERATOR_TYPES.find(g => g.value === generatorType)?.label || 'Card Generator'
+  const availableCardTypes = generatorType === 'debit' ? DEBIT_CARD_TYPES : CREDIT_CARD_TYPES
+
+  const handleGeneratorTypeChange = (newType: string) => {
+    setGeneratorType(newType)
+    if (newType === 'debit') {
+      if (cardType !== 'Visa' && cardType !== 'Mastercard') {
+        setCardType('Visa')
+      }
+    }
+  }
 
   useEffect(() => {
     const configs = configStore.getAll()
@@ -223,7 +253,7 @@ const CreditCardGenerator: React.FC = () => {
     })
     const blob = new Blob([lines.join('\n')], { type: 'text/plain' })
     const url = URL.createObjectURL(blob)
-    const a = document.createElement('a'); a.href = url; a.download = 'test-cards.txt'; a.click()
+    const a = document.createElement('a'); a.href = url; a.download = `${generatorType}-test-cards.txt`; a.click()
     URL.revokeObjectURL(url)
     toast.success('Downloaded!')
   }
@@ -243,7 +273,7 @@ const CreditCardGenerator: React.FC = () => {
               </div>
               <div>
                 <h1 className="text-xl font-black text-slate-900 leading-tight">Generator Settings</h1>
-                <p className="text-[9px] text-slate-400 leading-tight mt-0.5">Credit Card Generator</p>
+                <p className="text-[9px] text-slate-400 leading-tight mt-0.5">{generatorLabel}</p>
               </div>
             </div>
 
@@ -251,15 +281,15 @@ const CreditCardGenerator: React.FC = () => {
             <div className="space-y-1.5 pt-4 border-t border-slate-200">
               <label className="text-xs font-semibold text-black uppercase tracking-[0.04em]">Generator Type</label>
               <div className="relative">
-                <select value={generatorType} onChange={e => setGeneratorType(e.target.value)}
-                  className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-xs font-medium focus:border-emerald-400 appearance-none outline-none">
+                <select value={generatorType} onChange={e => handleGeneratorTypeChange(e.target.value)}
+                  className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-[13px] font-medium focus:border-emerald-400 appearance-none outline-none">
                   {GENERATOR_TYPES.map(g => <option key={g.value} value={g.value}>{g.label}</option>)}
                 </select>
                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
             </div>
 
-            {/* Ollama Config */}
+            {/* Ollama Config (hidden by default, accessible via LLM Config page) */}
             <div className="space-y-1.5 pt-4 border-t border-slate-200" style={{ display: 'none' }}>
               <label className="text-xs font-semibold text-black uppercase tracking-[0.04em]">Ollama Config</label>
               <div className="relative">
@@ -272,7 +302,7 @@ const CreditCardGenerator: React.FC = () => {
                 </select>
                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
-                <p className="text-[10px] text-slate-400">{effectiveConfig.apiUrl}</p>
+              <p className="text-[10px] text-slate-400">{effectiveConfig.apiUrl}</p>
             </div>
 
             {/* Number of Cards */}
@@ -280,7 +310,7 @@ const CreditCardGenerator: React.FC = () => {
               <label className="text-xs font-semibold text-black uppercase tracking-[0.04em]">Number of Cards</label>
               <input type="number" min={1} max={9} value={numberOfCards}
                 onChange={e => setNumberOfCards(Math.min(9, Math.max(1, parseInt(e.target.value) || 1)))}
-                className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-sm font-medium focus:border-emerald-400 outline-none" />
+                className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-[13px] font-medium focus:border-emerald-400 outline-none" />
               <p className="text-[10px] text-slate-400">Max 9 cards per generation</p>
             </div>
 
@@ -289,8 +319,8 @@ const CreditCardGenerator: React.FC = () => {
               <label className="text-xs font-semibold text-black uppercase tracking-[0.04em]">Card Type</label>
               <div className="relative">
                 <select value={cardType} onChange={e => setCardType(e.target.value)}
-                  className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-sm font-medium focus:border-emerald-400 appearance-none outline-none">
-                  {CARD_TYPES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+                  className="w-full h-[0.5in] px-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-700 text-[13px] font-medium focus:border-emerald-400 appearance-none outline-none">
+                  {availableCardTypes.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
                 </select>
                 <ChevronDown size={12} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
@@ -303,7 +333,7 @@ const CreditCardGenerator: React.FC = () => {
                 { label: 'Include Expiry Date (MM/YY)', checked: includeExpiry, set: setIncludeExpiry },
                 { label: 'Include CVV/CVC Code', checked: includeCVV, set: setIncludeCVV },
               ].map(opt => (
-                <label key={opt.label} className="flex items-center gap-2 text-sm text-black cursor-pointer transition-colors">
+                <label key={opt.label} className="flex items-center gap-2 text-[13px] text-black cursor-pointer transition-colors">
                   <input type="checkbox" checked={opt.checked} onChange={e => opt.set(e.target.checked)}
                     className="w-3.5 h-3.5 accent-emerald-500 rounded" />
                   {opt.label}
@@ -334,7 +364,7 @@ const CreditCardGenerator: React.FC = () => {
                         {generatedCards.length} cards
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 mt-0.5">Your randomly generated test cards are ready</p>
+                    <p className="text-xs text-slate-400 mt-0.5">Your randomly generated {generatorLabel.toLowerCase()} test cards are ready</p>
                     {generatedAt && (
                       <div className="flex items-center gap-2 mt-2">
                         <span className="flex items-center gap-1 text-[11px] font-semibold text-slate-500 bg-slate-50 border border-slate-100 rounded-lg px-2 py-0.5">
