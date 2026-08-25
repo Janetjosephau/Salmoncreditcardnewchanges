@@ -16,13 +16,16 @@ This document provides a comprehensive comparison between the **CE Credit Card G
 
 ## 2. Feature & Logic Breakdown Matrix
 
-| Dimension | CE Credit Card Generator | Guest Pay Credit Card Generator | Status / Verdict |
+| Dimension | CE Generators | Guest Pay Generators | Status / Verdict |
 | :--- | :--- | :--- | :--- |
 | **Luhn Algorithm (Mod 10)** | Yes (Standard Luhn calculation) | Yes (Standard Luhn calculation) | **Identical** |
-| **Visa BINs** | 8 specific test BINs | 5 specific test BINs | ❌ **Different** |
-| **Mastercard BINs** | 4 specific test BINs | 4 specific test BINs | ❌ **Different** |
-| **Discover BINs** | 5 specific test BINs | 3 specific test BINs | ❌ **Different** (2 overlapping) |
-| **American Express BINs** | 3 specific test BINs | 3 specific test BINs | **Identical** |
+| **Visa Credit BINs** | `455572`, `444457`, `422241`, `400048`, `400037`, `400043`, `400042`, `400056` | `411111`, `424242`, `426684`, `476173` | ❌ **Different** |
+| **Mastercard Credit BINs** | `540003`, `540086`, `520082`, `550045` | `521234`, `530000`, `541333`, `555555` | ❌ **Different** |
+| **Discover Credit BINs** | `601111`, `601100`, `650000`, `650028`, `650008` | `601100`, `601120`, `650028` | ❌ **Different** (2 overlapping) |
+| **American Express BINs** | `371449`, `378282`, `378734` | `371449`, `378282`, `378734` | **Identical** |
+| **Visa Debit BINs** | `453978`, `453977`, `453979`, `453971`–`453976` | `453979`, `447091`, `453978` |  **Partially Overlapping** |
+| **Mastercard Debit BINs** | `540003`, `540005`, `540010`, `540001`–`540008` | `542432` | ❌ **Different** |
+| **Discover Debit BINs** | *(N/A)* | `601195` | ❌ **Different** |
 | **Card Lengths** | Visa: 16, MC: 16, Disc: 16, Amex: 15 | Visa: 16, MC: 16, Disc: 16, Amex: 15 | **Identical** |
 | **CVV Formats** | Amex: 4 digits, Others: 3 digits | Amex: 4 digits, Others: 3 digits | **Identical** |
 | **Expiration Date Logic** | Current Year + 2 to 4 years (`MM/YY`) | Current Year + 2 to 4 years (`MM/YY`) | **Identical** |

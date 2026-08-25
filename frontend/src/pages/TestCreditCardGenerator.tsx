@@ -6,23 +6,29 @@ import { generateWithLLM } from '../services/llmService'
 
 // ─── BIN Whitelists for different generator types ─────────────────────────────
 
-const CARD_BINS_CE: Record<string, string[]> = {
+const CARD_BINS_CE_CREDIT: Record<string, string[]> = {
   Visa: ['455572', '444457', '422241', '400048', '400037', '400043', '400042', '400056'],
   Mastercard: ['540003', '540086', '520082', '550045'],
   Discover: ['601111', '601100', '650000', '650028', '650008'],
   'American Express': ['371449', '378282', '378734'],
 }
 
-const CARD_BINS_GUESTPAY: Record<string, string[]> = {
-  Visa: ['411111', '424242', '426684', '453978', '476173'],
+const CARD_BINS_CE_DEBIT: Record<string, string[]> = {
+  Visa: ['453978', '453977', '453979', '453971', '453972', '453973', '453974', '453975', '453976'],
+  Mastercard: ['540003', '540005', '540010', '540001', '540002', '540004', '540006', '540007', '540008'],
+}
+
+const CARD_BINS_GUESTPAY_CREDIT: Record<string, string[]> = {
+  Visa: ['411111', '424242', '426684', '476173'],
   Mastercard: ['521234', '530000', '541333', '555555'],
   Discover: ['601100', '601120', '650028'],
   'American Express': ['371449', '378282', '378734'],
 }
 
-const CARD_BINS_DEBIT: Record<string, string[]> = {
-  Visa: ['453978', '453977', '453979', '453971', '453972', '453973', '453974', '453975', '453976'],
-  Mastercard: ['540003', '540005', '540010', '540001', '540002', '540004', '540006', '540007', '540008'],
+const CARD_BINS_GUESTPAY_DEBIT: Record<string, string[]> = {
+  Visa: ['453979', '447091', '453978'],
+  Mastercard: ['542432'],
+  Discover: ['601195'],
 }
 
 const CARD_LENGTHS: Record<string, number> = {
@@ -86,15 +92,22 @@ const CREDIT_CARD_TYPES = [
   { value: 'American Express', label: 'American Express' },
 ]
 
-const DEBIT_CARD_TYPES = [
+const CE_DEBIT_CARD_TYPES = [
   { value: 'Visa', label: 'Visa' },
   { value: 'Mastercard', label: 'Mastercard' },
 ]
 
+const GUESTPAY_DEBIT_CARD_TYPES = [
+  { value: 'Visa', label: 'Visa' },
+  { value: 'Mastercard', label: 'Mastercard' },
+  { value: 'Discover', label: 'Discover' },
+]
+
 const GENERATOR_TYPES = [
   { value: 'ce', label: 'CE Credit Card Generator' },
+  { value: 'ce_debit', label: 'CE Debit Card Generator' },
   { value: 'guestpay', label: 'Guestpay Credit Card Generator' },
-  { value: 'debit', label: 'CE Debit Card Generator' },
+  { value: 'guestpay_debit', label: 'Guestpay Debit Card Generator' },
 ]
 
 const CreditCardGenerator: React.FC = () => {
@@ -114,20 +127,33 @@ const CreditCardGenerator: React.FC = () => {
 
   const currentCardBins =
     generatorType === 'ce'
-      ? CARD_BINS_CE
-      : generatorType === 'guestpay'
-        ? CARD_BINS_GUESTPAY
-        : CARD_BINS_DEBIT
+      ? CARD_BINS_CE_CREDIT
+      : generatorType === 'ce_debit'
+        ? CARD_BINS_CE_DEBIT
+        : generatorType === 'guestpay'
+          ? CARD_BINS_GUESTPAY_CREDIT
+          : CARD_BINS_GUESTPAY_DEBIT
 
   const generatorLabel = GENERATOR_TYPES.find(g => g.value === generatorType)?.label || 'Card Generator'
-  const availableCardTypes = generatorType === 'debit' ? DEBIT_CARD_TYPES : CREDIT_CARD_TYPES
+
+  const availableCardTypes =
+    generatorType === 'ce' || generatorType === 'guestpay'
+      ? CREDIT_CARD_TYPES
+      : generatorType === 'ce_debit'
+        ? CE_DEBIT_CARD_TYPES
+        : GUESTPAY_DEBIT_CARD_TYPES
 
   const handleGeneratorTypeChange = (newType: string) => {
     setGeneratorType(newType)
-    if (newType === 'debit') {
-      if (cardType !== 'Visa' && cardType !== 'Mastercard') {
-        setCardType('Visa')
-      }
+    const nextAvailableTypes =
+      newType === 'ce' || newType === 'guestpay'
+        ? CREDIT_CARD_TYPES
+        : newType === 'ce_debit'
+          ? CE_DEBIT_CARD_TYPES
+          : GUESTPAY_DEBIT_CARD_TYPES
+
+    if (!nextAvailableTypes.some(t => t.value === cardType)) {
+      setCardType('Visa')
     }
   }
 
