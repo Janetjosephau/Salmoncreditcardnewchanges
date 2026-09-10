@@ -7,15 +7,16 @@ import { generateWithLLM } from '../services/llmService'
 // ─── BIN Whitelists for different generator types ─────────────────────────────
 
 const CARD_BINS_CE_CREDIT: Record<string, string[]> = {
-  Visa: ['455572', '444457', '422241', '400048', '400037', '400043', '400042', '400056'],
-  Mastercard: ['540003', '540086', '520082', '550045'],
-  Discover: ['601111', '601100', '650000', '650028', '650008'],
+  Visa: ['455572', '444457', '422241', '400048', '400056', '453971', '453972', '453976'],
+  Mastercard: ['540006', '540007', '540086', '520082', '550045'],
+  Discover: ['601100'],
   'American Express': ['371449', '378282', '378734'],
 }
 
 const CARD_BINS_CE_DEBIT: Record<string, string[]> = {
-  Visa: ['453978', '453977', '453979', '453971', '453972', '453973', '453974', '453975', '453976'],
-  Mastercard: ['540003', '540005', '540010', '540001', '540002', '540004', '540006', '540007', '540008'],
+  Visa: ['453977', '453978', '453979', '400037', '400042', '400043'],
+  Mastercard: ['540001', '540003', '540005', '540010'],
+  Discover: ['601111', '650000', '650028', '650008'],
 }
 
 const CARD_BINS_GUESTPAY_CREDIT: Record<string, string[]> = {
@@ -95,6 +96,7 @@ const CREDIT_CARD_TYPES = [
 const CE_DEBIT_CARD_TYPES = [
   { value: 'Visa', label: 'Visa' },
   { value: 'Mastercard', label: 'Mastercard' },
+  { value: 'Discover', label: 'Discover' },
 ]
 
 const GUESTPAY_DEBIT_CARD_TYPES = [

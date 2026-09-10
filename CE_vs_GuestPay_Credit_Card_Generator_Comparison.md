@@ -19,13 +19,13 @@ This document provides a comprehensive comparison between the **CE Credit Card G
 | Dimension | CE Generators | Guest Pay Generators | Status / Verdict |
 | :--- | :--- | :--- | :--- |
 | **Luhn Algorithm (Mod 10)** | Yes (Standard Luhn calculation) | Yes (Standard Luhn calculation) | **Identical** |
-| **Visa Credit BINs** | `455572`, `444457`, `422241`, `400048`, `400037`, `400043`, `400042`, `400056` | `411111`, `424242`, `426684`, `476173` | ❌ **Different** |
-| **Mastercard Credit BINs** | `540003`, `540086`, `520082`, `550045` | `521234`, `530000`, `541333`, `555555` | ❌ **Different** |
-| **Discover Credit BINs** | `601111`, `601100`, `650000`, `650028`, `650008` | `601100`, `601120`, `650028` | ❌ **Different** (2 overlapping) |
+| **Visa Credit BINs** | `455572`, `444457`, `422241`, `400048`, `400056`, `453971`, `453972`, `453976` | `411111`, `424242`, `426684`, `476173` | ❌ **Different** |
+| **Mastercard Credit BINs** | `540006`, `540007`, `540086`, `520082`, `550045` | `521234`, `530000`, `541333`, `555555` | ❌ **Different** |
+| **Discover Credit BINs** | `601100` | `601100`, `601120`, `650028` | ❌ **Different** (1 overlapping) |
 | **American Express BINs** | `371449`, `378282`, `378734` | `371449`, `378282`, `378734` | **Identical** |
-| **Visa Debit BINs** | `453978`, `453977`, `453979`, `453971`–`453976` | `453979`, `447091`, `453978` |  **Partially Overlapping** |
-| **Mastercard Debit BINs** | `540003`, `540005`, `540010`, `540001`–`540008` | `542432` | ❌ **Different** |
-| **Discover Debit BINs** | *(N/A)* | `601195` | ❌ **Different** |
+| **Visa Debit BINs** | `453977`, `453978`, `453979`, `400037`, `400042`, `400043` | `453979`, `447091`, `453978` |  **Partially Overlapping** |
+| **Mastercard Debit BINs** | `540001`, `540003`, `540005`, `540010` | `542432` | ❌ **Different** |
+| **Discover Debit BINs** | `601111`, `650000`, `650028`, `650008` | `601195` | ❌ **Different** |
 | **Card Lengths** | Visa: 16, MC: 16, Disc: 16, Amex: 15 | Visa: 16, MC: 16, Disc: 16, Amex: 15 | **Identical** |
 | **CVV Formats** | Amex: 4 digits, Others: 3 digits | Amex: 4 digits, Others: 3 digits | **Identical** |
 | **Expiration Date Logic** | Current Year + 2 to 4 years (`MM/YY`) | Current Year + 2 to 4 years (`MM/YY`) | **Identical** |
@@ -36,25 +36,24 @@ This document provides a comprehensive comparison between the **CE Credit Card G
 ## 3. Detailed BIN Whitelist Comparison by Card Type
 
 ### 3.1 Visa (16 Digits)
-* **CE Generator:** `455572`, `444457`, `422241`, `400048`, `400037`, `400043`, `400042`, `400056` (8 BINs)
+* **CE Generator:** `455572`, `444457`, `422241`, `400048`, `400056`, `453971`, `453972`, `453976` (8 BINs)
 * **Guest Pay Generator:** `411111`, `424242`, `426684`, `453978`, `476173` (5 BINs)
 * **Verdict:** ❌ **Completely Different BINs**
 
 ---
 
 ### 3.2 Mastercard (16 Digits)
-* **CE Generator:** `540003`, `540086`, `520082`, `550045` (4 BINs)
+* **CE Generator:** `540006`, `540007`, `540086`, `520082`, `550045` (5 BINs)
 * **Guest Pay Generator:** `521234`, `530000`, `541333`, `555555` (4 BINs)
 * **Verdict:** ❌ **Completely Different BINs**
 
 ---
 
 ### 3.3 Discover (16 Digits)
-* **CE Generator:** `601111`, `601100`, `650000`, `650028`, `650008` (5 BINs)
+* **CE Generator:** `601100` (1 BIN)
 * **Guest Pay Generator:** `601100`, `601120`, `650028` (3 BINs)
-* **Overlap:** Both share `601100` and `650028`.
-* **Unique to CE:** `601111`, `650000`, `650008`.
-* **Unique to Guest Pay:** `601120`.
+* **Overlap:** Both share `601100`.
+* **Unique to Guest Pay:** `601120`, `650028`.
 * **Verdict:** ❌ **Different BIN Lists (Partially Overlapping)**
 
 ---

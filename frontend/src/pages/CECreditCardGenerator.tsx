@@ -6,9 +6,9 @@ import { generateWithLLM } from '../services/llmService'
 
 // ─── Luhn-Compliant Generator ─────────────────────────────────────────────────
 const CARD_BINS: Record<string, string[]> = {
-  Visa: ['455572', '444457', '422241', '400048', '400037', '400043', '400042', '400056'],
-  Mastercard: ['540003', '540086', '520082', '550045'],
-  Discover: ['601111', '601100', '650000', '650028', '650008'],
+  Visa: ['455572', '444457', '422241', '400048', '400056', '453971', '453972', '453976'],
+  Mastercard: ['540006', '540007', '540086', '520082', '550045'],
+  Discover: ['601100'],
   'American Express': ['371449', '378282', '378734'],
 }
 const CARD_LENGTHS: Record<string, number> = {
